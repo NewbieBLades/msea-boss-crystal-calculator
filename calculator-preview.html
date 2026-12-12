@@ -2483,13 +2483,17 @@ function getCharacterBlackMageMonthlyTotal(
                 );
 
 
-            if (
-                !difficulty ||
-                difficulty.value === null
-            ) {
+            const latestPrice =
+                afterBossPrices[boss.id + ":" + difficultyName];
+
+            const displayPrice =
+                latestPrice !== undefined && latestPrice !== null
+                    ? latestPrice
+                    : (difficulty ? difficulty.value : null);
+
+            if (displayPrice === null || displayPrice === undefined) {
                 return;
             }
-
 
             const partySize =
                 getPartySize(
@@ -2498,10 +2502,7 @@ function getCharacterBlackMageMonthlyTotal(
                     difficultyName
                 );
 
-
-            total +=
-                difficulty.value /
-                partySize;
+            total += displayPrice / partySize;
 
         }
     );
@@ -2595,9 +2596,10 @@ function getAnnualWeeklyIncome() {
 
 function getAnnualBlackMageIncome() {
 
-    return
+    return (
         getAccountBlackMageMonthlyTotal() *
-        12;
+        12
+    );
 
 }
 
