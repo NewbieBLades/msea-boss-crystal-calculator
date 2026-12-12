@@ -150,67 +150,6 @@
     }
 
     /* =========================
-       BEFORE / AFTER PRICE COMPARISON
-    ========================= */
-
-    .price-comparison-dashboard {
-        background: #171a22;
-        border: 1px solid #292e3a;
-        border-radius: 12px;
-        margin-bottom: 16px;
-        overflow: hidden;
-    }
-
-    .price-comparison-header {
-        padding: 14px 16px;
-        border-bottom: 1px solid #292e3a;
-    }
-
-    .price-comparison-title {
-        font-size: 16px;
-        font-weight: 700;
-    }
-
-    .price-comparison-subtitle {
-        color: #777f8d;
-        font-size: 12px;
-        margin-top: 3px;
-    }
-
-    .price-comparison-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-        padding: 12px;
-    }
-
-    .price-comparison-item {
-        background: #1d222d;
-        border: 1px solid #303746;
-        border-radius: 10px;
-        padding: 14px;
-        min-width: 0;
-    }
-
-    .price-comparison-label {
-        color: #9aa1ad;
-        font-size: 13px;
-        margin-bottom: 8px;
-    }
-
-    .price-comparison-value {
-        font-size: 25px;
-        font-weight: 700;
-        overflow-wrap: anywhere;
-    }
-
-    .price-comparison-note {
-        color: #777f8d;
-        font-size: 12px;
-        margin-top: 5px;
-    }
-
-    /* =========================
        MONTHLY / ANNUAL DASHBOARD
     ========================= */
 
@@ -895,40 +834,6 @@
 
 
     <!-- =========================
-         BEFORE / AFTER PRICE COMPARISON
-    ========================= -->
-
-    <section class="price-comparison-dashboard">
-
-        <div class="price-comparison-header">
-            <div class="price-comparison-title">Account Total · Before / After</div>
-            <div class="price-comparison-subtitle">Estimated weekly crystal income using your selected crystals and party sizes</div>
-        </div>
-
-        <div class="price-comparison-grid">
-            <div class="price-comparison-item">
-                <div class="price-comparison-label">Before</div>
-                <div class="price-comparison-value" id="beforeAccountTotal">0</div>
-                <div class="price-comparison-note">Current crystal prices</div>
-            </div>
-
-            <div class="price-comparison-item">
-                <div class="price-comparison-label">After</div>
-                <div class="price-comparison-value" id="afterAccountTotal">0</div>
-                <div class="price-comparison-note">Proposed new crystal prices</div>
-            </div>
-
-            <div class="price-comparison-item">
-                <div class="price-comparison-label">Boss Crystals Selected</div>
-                <div class="price-comparison-value" id="priceComparisonCrystalCount">0</div>
-                <div class="price-comparison-note">Across this account</div>
-            </div>
-        </div>
-
-    </section>
-
-
-    <!-- =========================
          MONTHLY / ANNUAL DASHBOARD
     ========================= -->
 
@@ -1306,8 +1211,8 @@ const defaultBosses = [
         icon: "images/BlackMage.png",
         type: "Monthly",
         difficulties: [
-            { name: "H", value: 992 },
-            { name: "EX", value: 9080 }
+            { name: "H", value: 660 },
+            { name: "EX", value: 5680 }
         ]
     },
    
@@ -2452,15 +2357,17 @@ function getCharacterTotal(
                         );
 
 
-                    if (
-                        !difficulty ||
-                        difficulty.value === null
-                    ) {
+                    const latestPrice =
+                        afterBossPrices[bossId + ":" + difficultyName];
 
+                    const displayPrice =
+                        latestPrice !== undefined && latestPrice !== null
+                            ? latestPrice
+                            : (difficulty ? difficulty.value : null);
+
+                    if (displayPrice === null || displayPrice === undefined) {
                         return;
-
                     }
-
 
                     const partySize =
                         getPartySize(
@@ -2469,10 +2376,7 @@ function getCharacterTotal(
                             difficultyName
                         );
 
-
-                    total +=
-                        difficulty.value /
-                        partySize;
+                    total += displayPrice / partySize;
 
                 }
             );
@@ -2579,13 +2483,17 @@ function getCharacterBlackMageMonthlyTotal(
                 );
 
 
-            if (
-                !difficulty ||
-                difficulty.value === null
-            ) {
+            const latestPrice =
+                afterBossPrices[boss.id + ":" + difficultyName];
+
+            const displayPrice =
+                latestPrice !== undefined && latestPrice !== null
+                    ? latestPrice
+                    : (difficulty ? difficulty.value : null);
+
+            if (displayPrice === null || displayPrice === undefined) {
                 return;
             }
-
 
             const partySize =
                 getPartySize(
@@ -2594,10 +2502,7 @@ function getCharacterBlackMageMonthlyTotal(
                     difficultyName
                 );
 
-
-            total +=
-                difficulty.value /
-                partySize;
+            total += displayPrice / partySize;
 
         }
     );
@@ -2691,9 +2596,10 @@ function getAnnualWeeklyIncome() {
 
 function getAnnualBlackMageIncome() {
 
-    return
+    return (
         getAccountBlackMageMonthlyTotal() *
-        12;
+        12
+    );
 
 }
 
@@ -3106,15 +3012,6 @@ function renderDashboard() {
         "accountCrystalText"
     ).textContent =
         `${accountCrystals} Boss Crystals selected`;
-
-    document.getElementById("beforeAccountTotal").textContent =
-        formatMeso(getAccountTotalWithPriceSet(false));
-
-    document.getElementById("afterAccountTotal").textContent =
-        formatMeso(getAccountTotalWithPriceSet(true));
-
-    document.getElementById("priceComparisonCrystalCount").textContent =
-        accountCrystals;
 
 }
 
